@@ -1,0 +1,38 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch: # Tombol manual untuk menjalankan build
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ambil source code dari repositori
+        uses: actions/checkout@v4
+
+      - name: Siapkan Flutter SDK di Cloud
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.24.0'
+          channel: 'stable'
+
+      - name: Buat kerangka Android & gabungkan source
+        run: |
+          flutter create --platforms=android --project-name struk_salinan temp_shell
+          cp -r lib temp_shell/
+          cp -r test temp_shell/
+          cp pubspec.yaml temp_shell/
+          mkdir -p temp_shell/android/app/src/main
+          cp android/app/src/main/AndroidManifest.xml temp_shell/android/app/src/main/AndroidManifest.xml
+
+      - name: Unduh paket & Build APK
+        working-directory: ./temp_shell
+        run: |
+          flutter pub get
+          flutter build apk --release
+
+      - name: Siapkan file APK agar bisa diunduh
+        uses: actions/upload-artifact@v4
+        with:
+          name: struk-salinan-apk
+          path: temp_shell/build/app/outputs/flutter-apk/app-release.apk
