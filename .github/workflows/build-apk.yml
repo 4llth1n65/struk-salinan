@@ -1,7 +1,7 @@
 name: Build Android APK
 
 on:
-  workflow_dispatch: # Tombol manual untuk menjalankan build
+  workflow_dispatch:
 
 jobs:
   build:
@@ -10,10 +10,9 @@ jobs:
       - name: Ambil source code dari repositori
         uses: actions/checkout@v4
 
-      - name: Siapkan Flutter SDK di Cloud
+      - name: Siapkan Flutter SDK terbaru di Cloud
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.24.0'
           channel: 'stable'
 
       - name: Buat kerangka Android & gabungkan source
